@@ -211,14 +211,4 @@ For automated updates:
 - Regional office data is simplified (3 offices only)
 
 ---
-
-## Support
-
-For questions about data:
-- Open an issue on GitHub
-- Check DATA_DICTIONARY.md for field definitions
-- Contact: [your-email@example.com]
-
----
-
 *Last Updated: May 16, 2025*
