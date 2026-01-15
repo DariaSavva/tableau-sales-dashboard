@@ -1,224 +1,441 @@
-# Data Directory
+# Sales & Manager Performance Dashboard
 
-This directory contains the CSV data files used in the Sales & Manager Performance Dashboard.
+An interactive Tableau dashboard for tracking sales performance across teams, managers, products, and sectors with month-over-month analysis and drill-down capabilities. Provides executive-level insights and manager-specific KPIs to drive data-driven decision making.
 
-## Files
+![Tableau](https://img.shields.io/badge/Tableau-E97627?style=flat&logo=Tableau&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Complete-success)
 
-### 1. sales_pipeline.csv
-**Description**: Primary transaction data containing all sales opportunities
+## 📊 Live Dashboard
 
-**Size**: ~500 KB (approximately 8,800 records)
+**GitHub Repository:** [tableau-sales-dashboard](https://github.com/DariaSavva/tableau-sales-dashboard)
 
-**Columns**:
-- `opportunity_id`: Unique identifier for each deal
-- `sales_agent`: Name of the sales representative
-- `product`: Product name
-- `account`: Customer account name
-- `deal_stage`: Current stage (Engaging, Prospecting, Won, Lost)
-- `engage_date`: Date of first engagement
-- `close_date`: Date deal was closed/lost
-- `close_value`: Deal value in Euros
+---
 
-**Sample Data**:
-```csv
-opportunity_id,sales_agent,product,account,deal_stage,engage_date,close_date,close_value
-OP-001,James Ascencio,GTX Pro,Acme Corp,Won,2017-03-15,2017-04-22,2500
-OP-002,Kami Bicknell,MG Advanced,Tech Inc,Lost,2017-04-01,2017-05-30,1800
+## 🖼️ Dashboard Previews
+
+### Overview Dashboard
+![Overview Dashboard](screenshots/first_db.png)
+
+*Organization-wide sales performance with geographic distribution, sector analysis, and product breakdown*
+
+### Manager Performance Dashboard
+![Manager Performance Dashboard](screenshots/second_db.png)
+
+*Detailed team and individual performance metrics with comparative rankings*
+
+---
+
+## 💼 Business Value
+
+### What This Dashboard Solves
+
+Sales organizations struggle with fragmented data across teams, products, and time periods. This dashboard provides:
+
+- **Executive Visibility**: High-level organizational performance at a glance
+- **Manager Accountability**: Track team performance with month-over-month trends
+- **Performance Insights**: Identify top performers and areas needing attention
+- **Strategic Planning**: Analyze performance by product, sector, and geography
+- **Sales Cycle Optimization**: Monitor average time to close deals
+- **Pipeline Health**: Track new opportunity generation
+
+### Critical Business Questions Answered
+
+1. **"How are we performing vs last month?"**  
+   Automatic month-over-month comparisons with trend indicators
+
+2. **"Which managers/teams are hitting targets?"**  
+   Comparative rankings across all managers
+
+3. **"What products/sectors drive revenue?"**  
+   Revenue breakdown by product line and industry sector
+
+4. **"Where should we focus geographically?"**  
+   Sales distribution map highlighting top-performing regions
+
+5. **"How efficient is our sales process?"**  
+   Average deal size and weeks-to-close metrics
+
+6. **"Is our pipeline healthy?"**  
+   New opportunities generation tracking
+
+---
+
+## ✨ Key Features
+
+### Two Integrated Dashboards
+
+**1. Overview Dashboard**
+- Total sales KPI with trend indicator
+- Monthly sales trend (March - December 2017)
+- Geographic sales map with country-level performance
+- Sales by sector
+- Sales by product
+
+**2. Manager Performance Dashboard**
+- Five KPI cards: Total Sales, Avg Deal Size, Avg Weeks to Close, Won Deals, New Opportunities
+- All with month-over-month comparisons and trend arrows
+- Manager ranking comparison (sales by all teams)
+- Individual agent performance breakdown
+- Interactive filtering by manager and month
+
+### Interactive Parameters
+- **Select Manager**: Choose from 6 sales managers
+- **Select Month**: Filter by month (March - December)
+- Filters apply across all visualizations
+
+---
+
+## 📊 Dashboard Components
+
+### KPI Metrics Explained
+
+#### Total Sales
+Sum of all closed/won deals for selected manager and month
+- Shows actual revenue generated
+- Compares to previous month
+- Trend indicator (▲ growth / ▼ decline)
+
+#### Average Deal Size
+Mean value of won deals
+- Indicates deal quality and pricing power
+- Higher values suggest larger contracts or premium products
+- Track changes in deal mix over time
+
+#### Average Weeks to Close
+Mean time from engagement to deal closure
+- Measures sales cycle efficiency
+- Lower is better (faster deals)
+- Identifies bottlenecks in sales process
+
+#### Won Deals
+Count of successfully closed opportunities
+- Volume metric showing sales productivity
+- High count + low deal size = many small wins
+- Low count + high deal size = fewer large deals
+
+#### New Opportunities
+Count of new engagements in selected month
+- Leading indicator for future sales
+- Measures pipeline generation
+- Critical for forecasting
+
+### Visualizations
+
+**Geographic Map**
+- Filled map showing sales by country
+- Color intensity = performance level
+- Percentage indicators show growth/decline
+- Hover for detailed country metrics
+
+**Sales by Sector**
+- Horizontal bar chart
+- 10 industry sectors tracked
+- Percentage labels on bars
+- Ranked from highest to lowest revenue
+
+**Sales by Product**
+- Horizontal bar chart  
+- 7 product lines displayed
+- Revenue breakdown
+- Identifies best-selling products
+
+**Sales by All Teams**
+- Comparative manager ranking
+- Selected manager highlighted
+- Total sales for each team
+- Context for individual performance
+
+**Sales by Agent**
+- Three-column view: Total Sales, Number of Sales, Trend vs Previous Month
+- Color-coded performance indicators
+- Shows individual contributor metrics
+- Only displays agents for selected manager
+
+---
+
+## 🛠️ Technical Implementation
+
+### Data Architecture
+
+**Four Connected Data Sources:**
+1. **sales_pipeline.csv**: Opportunity details, deal stages, dates, values (~8,800 records)
+2. **sales_teams.csv**: Agent-manager relationships, regional offices (~35 agents)
+3. **accounts.csv**: Customer company information, sectors, revenue (~85 accounts)
+4. **products.csv**: Product catalog, pricing, series (7 products)
+
+**Data Model:**
+- Federated connection with relationships
+- Optimized with Tableau extract (327KB)
+- Year filtered to 2017
+
+### Key Calculated Fields
+
+#### Month-over-Month Sales
+```tableau
+// Current Month Sales
+IFNULL(
+  SUM(
+    IF MONTH([close_date]) = [Parameter: Month] 
+       AND [manager] = [Parameter: Manager] 
+       AND [deal_stage] = 'Won'
+    THEN [close_value]
+    END
+  ), 0
+)
+
+// Previous Month Sales
+IFNULL(
+  SUM(
+    IF MONTH([close_date]) = [Parameter: Month] - 1 
+       AND [manager] = [Parameter: Manager] 
+       AND [deal_stage] = 'Won'
+    THEN [close_value]
+    END
+  ), 0
+)
+
+// Percentage Change
+IF [Sales Value PM] = 0 THEN 
+  IF [Sales Value] = 0 OR ISNULL([Sales Value]) THEN 0 
+  ELSE 1 
+  END
+ELSE 
+  ([Sales Value] - [Sales Value PM]) / [Sales Value PM]
+END
+```
+
+#### Average Deal Size
+```tableau
+IFNULL(
+  AVG(
+    IF MONTH([close_date]) = [Parameter: Month] 
+       AND [manager] = [Parameter: Manager] 
+       AND [deal_stage] = 'Won'
+    THEN [close_value]
+    END
+  ), 0
+)
+```
+
+#### Average Weeks to Close
+```tableau
+IFNULL(
+  AVG(
+    IF MONTH([close_date]) = [Parameter: Month] 
+       AND [manager] = [Parameter: Manager] 
+       AND [deal_stage] = 'Won'
+    THEN DATEDIFF('week', [engage_date], [close_date])
+    END
+  ), 0
+)
+```
+
+#### Won Count
+```tableau
+IFNULL(
+  COUNT(
+    IF MONTH([close_date]) = [Parameter: Month] 
+       AND [manager] = [Parameter: Manager] 
+       AND [deal_stage] = 'Won'
+    THEN [opportunity_id]
+    END
+  ), 0
+)
+```
+
+#### New Opportunities
+```tableau
+COUNT(
+  IF [deal_stage] = 'Engaging' 
+     AND [manager] = [Parameter: Manager] 
+     AND MONTH([engage_date]) = [Parameter: Month]
+     AND YEAR([engage_date]) = 2017 
+  THEN [opportunity_id] 
+  END
+)
+```
+
+### Technical Highlights
+
+- **Null-safe calculations**: All metrics handle missing data gracefully
+- **Dynamic filtering**: Parameters enable real-time filtering without refreshing
+- **Conditional logic**: Complex IF statements for month-over-month comparisons
+- **LOD calculations**: Fixed-level-of-detail for aggregate metrics
+- **Date intelligence**: DATEPART, DATEDIFF, DATETRUNC functions
+- **Color-coded indicators**: Automatic up/down arrows based on performance
+
+---
+
+
+## 🎯 Use Cases by Role
+
+### Executives
+- Monitor overall sales health
+- Identify top-performing sectors and products
+- Track geographic expansion opportunities
+- Make strategic resource allocation decisions
+
+### Sales Managers
+- Review team performance vs peers
+- Track individual agent productivity
+- Identify coaching opportunities
+- Monitor pipeline health
+
+### Sales Operations
+- Analyze sales cycle efficiency
+- Identify process bottlenecks
+- Forecast based on trends
+- Optimize territory assignments
+
+### Product Teams
+- Understand product performance
+- Identify best-selling products
+- Plan inventory and development priorities
+
+---
+
+## 📝 Files Included
+
+```
+tableau-sales-dashboard/
+├── data/
+│   ├── sales_teams.csv              # Sales organization structure
+│   ├── sales_pipeline.csv           # Transaction/opportunity data
+│   ├── accounts.csv                 # Customer information
+│   └── products.csv                 # Product catalog
+├── dashboards/
+│   └── Sales___Manager_Performance_Dashboard.twbx
+├── screenshots/
+│   ├── first_db.png                 # Overview dashboard
+│   └── second_db.png                # Manager performance dashboard
+├── .gitignore
+├── LICENSE
+└── README.md                        # This file
 ```
 
 ---
 
-### 2. sales_teams.csv
-**Description**: Organizational structure mapping agents to managers
+## 🚀 Getting Started
 
-**Size**: ~2 KB (approximately 35 records)
+### Prerequisites
+- Tableau Desktop 2025.1 or later (or Tableau Public for viewing)
+- Dataset with sales pipeline data (included in repository)
 
-**Columns**:
+### Quick Start
+
+1. **Clone the Repository**
+```bash
+git clone https://github.com/DariaSavva/tableau-sales-dashboard.git
+cd tableau-sales-dashboard
+```
+
+2. **Open the Dashboard**
+- Navigate to `dashboards/` folder
+- Double-click `Sales___Manager_Performance_Dashboard.twbx`
+- Dashboard opens in Tableau Desktop
+
+3. **Explore Interactively**
+- Use "Select Manager" dropdown to filter by team
+- Use "Select Month" dropdown to change time period
+- Hover over visualizations for detailed tooltips
+- All views update automatically
+
+### Using Your Own Data
+
+To adapt this dashboard to your data:
+
+1. **Prepare Your Data**
+   - Ensure you have: Customer ID, Order Date, Sales Agent, Manager, Product, Deal Stage, Close Value
+   - Format dates as YYYY-MM-DD
+   - Clean data for consistency
+
+2. **Connect Your Data**
+   - Open the .twbx in Tableau Desktop
+   - Data Source → New Data Source
+   - Connect to your files/database
+   - Map fields to match calculations
+
+3. **Update Calculations**
+   - Review calculated fields
+   - Adjust date ranges if needed
+   - Modify parameters for your managers/time periods
+
+4. **Customize Visuals**
+   - Update colors to match branding
+   - Adjust filters and parameters
+   - Modify layouts for your needs
+
+---
+
+## 📊 Data Dictionary
+
+### Sales Pipeline Fields
+- `opportunity_id`: Unique deal identifier
+- `sales_agent`: Sales representative name
+- `product`: Product sold
+- `account`: Customer account
+- `deal_stage`: Engaging, Prospecting, Won, Lost
+- `engage_date`: Initial engagement date
+- `close_date`: Deal closure date
+- `close_value`: Deal value in euros
+
+### Sales Teams Fields
 - `sales_agent`: Sales representative name
 - `manager`: Team manager name
-- `regional_office`: Office location (Central, West, East)
+- `regional_office`: Office location
 
-**Sample Data**:
-```csv
-sales_agent,manager,regional_office
-James Ascencio,Summer Sewald,Central
-Kami Bicknell,Summer Sewald,Central
-Kary Hendrixson,Summer Sewald,Central
-```
-
----
-
-### 3. accounts.csv
-**Description**: Customer company information
-
-**Size**: ~15 KB (approximately 85 records)
-
-**Columns**:
+### Accounts Fields
 - `account`: Company name
 - `sector`: Industry sector
-- `year_established`: Year company was founded
+- `year_established`: Company founding year
 - `revenue`: Annual revenue
-- `employees`: Number of employees
+- `employees`: Employee count
 - `office_location`: Company headquarters
-- `subsidiary_of`: Parent company (if applicable)
 
-**Sample Data**:
-```csv
-account,sector,year_established,revenue,employees,office_location,subsidiary_of
-Acme Corp,Technology,1995,5000000,250,New York USA,
-Tech Inc,Software,2005,2500000,120,San Francisco USA,BigTech Holdings
-```
-
----
-
-### 4. products.csv
-**Description**: Product catalog with pricing
-
-**Size**: ~1 KB (7 records)
-
-**Columns**:
+### Products Fields
 - `product`: Product name
-- `series`: Product line (GTX Series, MG Series)
-- `sales_price`: Standard selling price in Euros
-
-**Sample Data**:
-```csv
-product,series,sales_price
-GTX Pro,GTX Series,1800
-GTX Plus Pro,GTX Series,1650
-MG Advanced,MG Series,1500
-```
+- `series`: Product line
+- `sales_price`: Standard price
 
 ---
 
-## Data Source
+## 🤝 Use This Dashboard
 
-**Origin**: Maven Analytics CRM Sales Opportunities Dataset
+This project is open source and available for:
+- Learning Tableau techniques
+- Portfolio demonstration
+- Adapting to your own sales data
+- Teaching dashboard design
+- Business presentations
 
-**Time Period**: March 2017 - December 2017
-
-**Geographic Coverage**: Global (multiple countries)
-
-**Industry Focus**: B2B Sales across multiple sectors
-
----
-
-## Data Quality Notes
-
-### Completeness
-- All required fields populated
-- No missing `opportunity_id` or `sales_agent` values
-- Some `subsidiary_of` values may be empty (independent companies)
-
-### Accuracy
-- All dates in YYYY-MM-DD format
-- Currency values in Euros (€)
-- Deal stages limited to: Engaging, Prospecting, Won, Lost
-
-### Consistency
-- Agent names standardized across files
-- Product names match exactly between `products.csv` and `sales_pipeline.csv`
-- Account names consistent in `accounts.csv` and `sales_pipeline.csv`
+Feel free to:
+- Download and modify
+- Use for educational purposes
+- Adapt for your organization
+- Share with proper attribution
 
 ---
 
-## Usage Guidelines
+## 📄 License
 
-### Loading Data into Tableau
-1. Keep all CSV files in the same directory
-2. Use Tableau's Text File connection
-3. Join files based on matching field names
-4. Verify relationships in Data Source tab
-
-### Data Updates
-If updating data:
-- Maintain CSV format
-- Keep column names unchanged
-- Preserve data types
-- Ensure date format consistency (YYYY-MM-DD)
-- Verify foreign key relationships
-
-### Privacy Considerations
-⚠️ **Important**: This dataset uses sample/anonymized data
-- No real customer information
-- Revenue figures are illustrative
-- Employee counts are approximations
-- If using real data, ensure proper anonymization
+This project is available under the MIT License - feel free to use and modify.
 
 ---
 
-## Data Relationships
+## 👤 Author
 
-```
-sales_teams ──► sales_pipeline ──► products
-                      │
-                      └──────────► accounts
-```
-
-**Join Keys**:
-- `sales_teams.sales_agent` → `sales_pipeline.sales_agent`
-- `products.product` → `sales_pipeline.product`
-- `accounts.account` → `sales_pipeline.account`
+**Daria Savvateeva**
+- GitHub: [@DariaSavva](https://github.com/DariaSavva)
+- Tableau Public: [@daria.savvateeva](https://public.tableau.com/app/profile/daria.savvateeva)
 
 ---
 
-## File Format Standards
+## 🙏 Acknowledgments
 
-### CSV Specifications
-- **Delimiter**: Comma (,)
-- **Text Qualifier**: Double quotes (")
-- **Character Encoding**: UTF-8
-- **Line Terminator**: CRLF (Windows) or LF (Unix)
-- **Header Row**: Yes (first row)
-
-### Date Format
-- **Standard**: ISO 8601 (YYYY-MM-DD)
-- **Example**: 2017-12-31
-
-### Numeric Format
-- **Integers**: No decimal places or separators
-- **Currency**: Integer values (no decimal places)
-- **Example**: 2500 (represents €2,500)
+- Data source: Maven Analytics CRM Sales Opportunities dataset
+- Built with Tableau Desktop 2025.1
+- Inspired by enterprise sales analytics best practices
 
 ---
 
-## Data Dictionary Reference
-
-For detailed field definitions, see: [DATA_DICTIONARY.md](../docs/DATA_DICTIONARY.md)
-
----
-
-## Refreshing Data
-
-### Manual Refresh
-1. Replace CSV files in this directory
-2. Open Tableau workbook
-3. Right-click data source → Refresh
-4. Verify data in visualizations
-
-### Automated Refresh
-For automated updates:
-- Consider using Tableau Server scheduled refreshes
-- Implement ETL pipeline for data preparation
-- Document refresh schedule in project README
-
----
-
-## Known Issues
-
-- December 2017 has the most complete data
-- Some months (March, April) have fewer records due to ramp-up
-- Regional office data is simplified (3 offices only)
-
----
-
-## Support
-
-For questions about data:
-- Open an issue on GitHub
-- Check DATA_DICTIONARY.md for field definitions
-- Contact: [your-email@example.com]
-
----
-
-*Last Updated: May 16, 2025*
+**Built with Tableau | Comprehensive Sales Analytics | January 2025**
