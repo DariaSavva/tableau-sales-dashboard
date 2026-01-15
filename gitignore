@@ -1,0 +1,76 @@
+# Tableau Files
+*.twb~
+*.tbm~
+*.tds~
+*.tdsx~
+Tableau Temp/
+
+# Tableau Backups
+*.bak
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# IDE and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# Logs
+*.log
+logs/
+
+# Personal Notes
+notes.md
+todo.txt
+scratch.md
+
+# Temporary Files
+tmp/
+temp/
+
+# Large Data Files (consider using Git LFS)
+# *.hyper
+# *.csv
+
+# Environment Variables
+.env
+.env.local
+
+# Python (if using Python for data prep)
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+ENV/
+
+# R (if using R for data prep)
+.RData
+.Rhistory
+.Rproj.user/
+
+# Credentials
+credentials.json
+secrets.yaml
+config.local.yml
