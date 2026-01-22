@@ -129,15 +129,15 @@ Count of new engagements in selected month
 
 **Sales by Sector**
 - Horizontal bar chart
-- 10 industry sectors tracked
-- Percentage labels on bars
 - Ranked from highest to lowest revenue
+- Current month Revenue represented as Bar, previous month - as gantt bar
+- Color intensity: If the current month’s performance is lower than the previous month’s, the bar is displayed in a lighter shade compared to months with stronger performance.
 
 **Sales by Product**
 - Horizontal bar chart  
-- 7 product lines displayed
-- Revenue breakdown
 - Identifies best-selling products
+- Current month Revenue represented as Bar, previous month - as gantt bar
+- Color intensity: If the current month’s performance is lower than the previous month’s, the bar is displayed in a lighter shade compared to months with stronger performance.
 
 **Sales by All Teams**
 - Comparative manager ranking
@@ -170,13 +170,12 @@ Count of new engagements in selected month
 
 ### Key Calculated Fields
 
-#### Month-over-Month Sales
+#### Month-over-Month Sales for Sales Dashboard
 ```tableau
 // Current Month Sales
 IFNULL(
   SUM(
-    IF MONTH([close_date]) = [Parameter: Month] 
-       AND [manager] = [Parameter: Manager] 
+    IF MONTH([close_date]) = [Select Month] 
        AND [deal_stage] = 'Won'
     THEN [close_value]
     END
@@ -186,8 +185,7 @@ IFNULL(
 // Previous Month Sales
 IFNULL(
   SUM(
-    IF MONTH([close_date]) = [Parameter: Month] - 1 
-       AND [manager] = [Parameter: Manager] 
+    IF MONTH([close_date]) = [Select Month] - 1 
        AND [deal_stage] = 'Won'
     THEN [close_value]
     END
@@ -203,13 +201,36 @@ ELSE
   ([Sales Value] - [Sales Value PM]) / [Sales Value PM]
 END
 ```
+#### Month-over-Month Sales for Managers Performance Dashboard
+```tableau
+// Current Month Sales
+IFNULL(
+  SUM(
+    IF MONTH([close_date]) = [Select Month]
+       AND [Manager]=[Select manager] 
+       AND [deal_stage] = 'Won'
+    THEN [close_value]
+    END
+  ), 0
+)
+
+// Previous Month Sales
+IFNULL(
+  SUM(
+    IF MONTH([close_date]) = [Select Month] - 1 
+       AND [Manager]=[Select manager]
+       AND [deal_stage] = 'Won'
+    THEN [close_value]
+    END
+  ), 0
+)
 
 #### Average Deal Size
 ```tableau
 IFNULL(
   AVG(
-    IF MONTH([close_date]) = [Parameter: Month] 
-       AND [manager] = [Parameter: Manager] 
+    IF MONTH([close_date]) = [Select Month] 
+       AND [manager] = [Select Manager] 
        AND [deal_stage] = 'Won'
     THEN [close_value]
     END
@@ -221,8 +242,8 @@ IFNULL(
 ```tableau
 IFNULL(
   AVG(
-    IF MONTH([close_date]) = [Parameter: Month] 
-       AND [manager] = [Parameter: Manager] 
+    IF MONTH([close_date]) = [Select Month] 
+       AND [manager] = [Select Manager] 
        AND [deal_stage] = 'Won'
     THEN DATEDIFF('week', [engage_date], [close_date])
     END
@@ -234,8 +255,8 @@ IFNULL(
 ```tableau
 IFNULL(
   COUNT(
-    IF MONTH([close_date]) = [Parameter: Month] 
-       AND [manager] = [Parameter: Manager] 
+    IF MONTH([close_date]) = [Select Month] 
+       AND [manager] = [Select Manager] 
        AND [deal_stage] = 'Won'
     THEN [opportunity_id]
     END
@@ -247,8 +268,8 @@ IFNULL(
 ```tableau
 COUNT(
   IF [deal_stage] = 'Engaging' 
-     AND [manager] = [Parameter: Manager] 
-     AND MONTH([engage_date]) = [Parameter: Month]
+     AND [manager] = [Select Manager] 
+     AND MONTH([engage_date]) = [Select Month]
      AND YEAR([engage_date]) = 2017 
   THEN [opportunity_id] 
   END
@@ -339,31 +360,6 @@ cd tableau-sales-dashboard
 - Use "Select Month" dropdown to change time period
 - Hover over visualizations for detailed tooltips
 - All views update automatically
-
-### Using Your Own Data
-
-To adapt this dashboard to your data:
-
-1. **Prepare Your Data**
-   - Ensure you have: Customer ID, Order Date, Sales Agent, Manager, Product, Deal Stage, Close Value
-   - Format dates as YYYY-MM-DD
-   - Clean data for consistency
-
-2. **Connect Your Data**
-   - Open the .twbx in Tableau Desktop
-   - Data Source → New Data Source
-   - Connect to your files/database
-   - Map fields to match calculations
-
-3. **Update Calculations**
-   - Review calculated fields
-   - Adjust date ranges if needed
-   - Modify parameters for your managers/time periods
-
-4. **Customize Visuals**
-   - Update colors to match branding
-   - Adjust filters and parameters
-   - Modify layouts for your needs
 
 ---
 
